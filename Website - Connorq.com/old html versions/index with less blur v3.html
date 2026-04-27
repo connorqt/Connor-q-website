@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+  ╔═══════════════════════════════════════════╗
+  ║  CONNOR Q — EDITING GUIDE                ║
+  ║                                           ║
+  ║  [ARTIST NAME]    → your name            ║
+  ║  [GENRE/LOCATION] → genre + city         ║
+  ║  [PHOTO URL]      → your photo URL       ║
+  ║  [SOCIAL LINK]    → social URLs          ║
+  ║  [CARD LINK]      → href on each card    ║
+  ║  [CARD TITLE]     → song/release title   ║
+  ║  [CARD SUB]       → type · year          ║
+  ║  [VIDEO SRC]      → path to .mp4 video   ║
+  ║  [ART BG]         → blurred bg image URL ║
+  ║  [ART THUMB]      → small square img URL ║
+  ║  [BADGE TEXT]     → badge label          ║
+  ║  [EVENT DATE]     → day number           ║
+  ║  [EVENT MONTH]    → 3-letter month       ║
+  ║  [LINEUP]         → artist names         ║
+  ║  [VENUE INFO]     → city · venue name    ║
+  ╚═══════════════════════════════════════════╝
+
+  FOLDER STRUCTURE next to index.html:
+    videos/   → .mp4 canvas videos  e.g. videos/try.mp4
+    images/   → artwork .jpg files  e.g. images/TIny TInt.jpg
+
+  ARTWORK: add same image path to both [ART BG] and [ART THUMB]
+  VIDEO: convert .mov → .mp4 free at cloudconvert.com
+-->
+<title>Connor Q</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f4f1eb;
+  --bg-card:   #ece9e1;
+  --text:      #111009;
+  --muted:     rgba(17,16,9,.4);
+  --border:    #111009;
+  --border-lt: rgba(17,16,9,.14);
+  --vid-veil:  rgba(244,241,235,.62);
+  --mono:      'DM Mono', monospace;
+  --sans:      'DM Sans', sans-serif;
+  --display:   'Bebas Neue', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 100px;
+  position: relative;
+}
+
+/* ── ADMIN BAR ── */
+#admin-bar {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 10000;
+  background: var(--text);
+  color: var(--bg);
+  padding: 0 20px;
+  height: 52px;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+#admin-bar.on { display: flex; }
+#admin-bar .ab-hint { color: rgba(232,227,216,.38); flex: 1; }
+.ab-btn {
+  background: transparent;
+  border: 1px solid rgba(232,227,216,.28);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.ab-btn:hover { background: rgba(232,227,216,.1); }
+.ab-btn.primary { background: var(--bg); color: var(--text); border-color: var(--bg); }
+.ab-btn.primary:hover { background: rgba(232,227,216,.86); }
+
+/* ── HEADER ── */
+.header {
+  width: 100%;
+  max-width: 540px;
+  padding: 48px 24px 0;
+  position: relative;
+  z-index: 1;
+}
+.hd-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.hd-meta {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.85;
+}
+.hd-avatar {
+  width: 50px; height: 50px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  flex-shrink: 0;
+  filter: contrast(1.08);
+}
+.hd-avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(22%) contrast(1.06);
+}
+.hd-name {
+  font-family: var(--display);
+  font-size: clamp(72px, 21vw, 108px);
+  line-height: .86;
+  letter-spacing: .025em;
+  cursor: default;
+  user-select: none;
+  margin-bottom: 20px;
+  text-shadow: 1px 1px 0 rgba(17,16,9,.12), -0.5px -0.5px 0 rgba(17,16,9,.06);
+}
+.hd-rule { width: 100%; height: 1px; background: var(--border); margin-bottom: 13px; opacity: .75; }
+.hd-socials { display: flex; flex-wrap: wrap; padding-bottom: 36px; }
+.hd-social {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding-right: 13px;
+  margin-right: 13px;
+  border-right: 1px solid var(--border-lt);
+  line-height: 2;
+  transition: color .15s;
+}
+.hd-social:last-child { border-right: none; }
+.hd-social:hover { color: var(--text); }
+
+/* ── PAGE BODY ── */
+.body { width: 100%; max-width: 540px; padding: 0 24px; position: relative; z-index: 1; }
+
+/* ── SECTION ── */
+.section { margin-bottom: 4px; }
+.sec-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding: 12px 0 10px;
+  opacity: .85;
+}
+.sec-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sec-count {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-style: italic;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+#sec-pinned { display: none; }
+#sec-pinned.live { display: block; }
+.cards { display: flex; flex-direction: column; gap: 5px; padding-bottom: 6px; }
+
+/* ── CARD ── */
+.card {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  text-decoration: none;
+  background: var(--bg-card);
+  transition: opacity .18s, filter .18s;
+  cursor: pointer;
+}
+.card:hover  { opacity: .72; filter: contrast(1.05); }
+.card:active { opacity: .48; }
+body.admin .card { opacity: 1 !important; filter: none !important; cursor: default; }
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    linear-gradient(to right,  rgba(17,16,9,.06) 0px, transparent 3px),
+    linear-gradient(to bottom, rgba(17,16,9,.04) 0px, transparent 3px),
+    linear-gradient(to left,   rgba(17,16,9,.04) 0px, transparent 3px);
+}
+
+/* drag handle */
+.drag-h {
+  display: none;
+  width: 30px;
+  flex-shrink: 0;
+  background: var(--text);
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  z-index: 5;
+}
+.drag-h svg { width: 12px; height: 12px; }
+body.admin .drag-h { display: flex; }
+.drag-h:active { cursor: grabbing; }
+
+/* ── BLURRED ARTWORK BACKGROUND ──────────────────────
+   Add a div.card-art-bg with inline style="background-image:url(...)"
+   to any card. The artwork shows blurred behind the content.
+   [ART BG] → set the background-image URL
+──────────────────────────────────────────────────── */
+.card-art-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(4px) brightness(0.92) saturate(0.8);
+  transform: scale(1.12);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* video bg */
+.card-vid {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  filter: grayscale(18%) contrast(1.04);
+}
+.card-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--vid-veil);
+  z-index: 1;
+}
+.card.novid .card-veil { display: none; }
+/* when art-bg is present, keep a light veil */
+.card-art-bg ~ .card-veil { display: block !important; background: rgba(232,227,216,.48); }
+
+/* content */
+.card-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  flex: 1;
+  min-height: 72px;
+}
+.card-num {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: .08em;
+  flex-shrink: 0;
+  min-width: 20px;
+}
+.card-text { flex: 1; }
+.card-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: .01em;
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+.card:has(.card-art-bg) .card-title { font-weight: 600; }
+.card:has(.card-art-bg) .card-sub { color: rgba(17,16,9,.65); }
+.card-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+/* ── ARTWORK THUMBNAIL ────────────────────────────
+   Small square to the left of the badge.
+   [ART THUMB] → set src on the <img>
+   To skip: remove the whole .card-art-thumb div
+──────────────────────────────────────────────── */
+.card-art-thumb {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-lt);
+}
+.card-art-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-badge {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--text);
+  padding: 3px 7px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.card-arrow { font-size: 13px; color: var(--muted); flex-shrink: 0; }
+
+/* pin button */
+.pin-btn {
+  display: none;
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 10;
+  background: var(--text);
+  border: none;
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--bg);
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.pin-btn:hover { opacity: .65; }
+body.admin .pin-btn { display: block; }
+.card.is-pinned .pin-btn { background: #444; }
+
+/* event card variant */
+.card-event .card-inner { gap: 16px; }
+.ev-date {
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  padding-right: 14px;
+  text-align: center;
+}
+.ev-day {
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: .05em;
+}
+.ev-mon {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.sortable-ghost { opacity: .25; background: rgba(17,16,9,.07); }
+.sortable-drag  { box-shadow: 0 12px 40px rgba(0,0,0,.28); z-index: 500; }
+
+/* ── FOOTER ── */
+.footer {
+  width: 100%;
+  max-width: 540px;
+  padding: 28px 24px 0;
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  position: relative;
+  z-index: 1;
+  opacity: .8;
+}
+.ft-name { font-family: var(--display); font-size: 20px; letter-spacing: .08em; }
+.ft-copy { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<header class="header">
+  <div class="hd-top">
+
+    <div class="hd-avatar">
+      <img src="images/profile.png" alt="Connor Q">
+    </div>
+  </div>
+  <h1 class="hd-name" id="artist-name">CONNOR Q</h1><!-- triple-click = edit mode -->
+  <div class="hd-rule"></div>
+  <nav class="hd-socials">
+    <a class="hd-social" href="https://open.spotify.com/artist/34IpCJbl45TziGtq9PCnVk?si=czPo4ZmFS3OUgM-PC-jHDA">Spotify</a>
+    <a class="hd-social" href="https://music.apple.com/us/artist/connor-q/1514365447">Apple Music</a>
+    <a class="hd-social" href="https://soundcloud.com/connorqdnb">SoundCloud</a>
+    <a class="hd-social" href="https://www.instagram.com/connorqt/">Instagram</a>
+  </nav>
+</header>
+
+<div class="body">
+
+  <!-- PINNED — auto-shows when you pin cards -->
+  <section class="section" id="sec-pinned">
+    <div class="sec-hd">
+      <span class="sec-label">(—) Pinned</span>
+      <span class="sec-count" id="pin-count"></span>
+    </div>
+    <div class="cards" id="pinned-cards"></div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       (01) UPCOMING RELEASE
+  ════════════════════════════════════════ -->
+  <section class="section" data-sec="upcoming-release">
+    <div class="sec-hd">
+      <span class="sec-label">(01) Upcoming Release</span>
+      <span class="sec-count">1 item</span>
+    </div>
+    <div class="cards" id="cards-upcoming-release">
+
+      <!--
+        ARTWORK: add same image to both [ART BG] and [ART THUMB]
+        e.g. images/TIny TInt.jpg
+        VIDEO: convert try.mov → try.mp4 at cloudconvert.com first
+      -->
+      <a class="card" data-id="ur-till" href="https://show.co/daOP45b" target="_blank" rel="noopener">
+        <!-- [ART BG] blurred background — set background-image to your artwork URL -->
+        <div class="card-art-bg" style="background-image: url('images/TIny TInt.jpg')"></div>
+        <video class="card-vid" autoplay muted loop playsinline src="videos/try.mp4" poster="images/TIny TInt.jpg"></video><!-- [VIDEO SRC] -->
+        <div class="card-veil"></div>
+        <div class="card-inner">
+          <span class="card-num">01</span>
+          <div class="card-art-thumb">
+            <img src="images/TIny TInt.jpg" alt="Till I Need You artwork">
+          </div>
+          <div class="card-text">
+            <p class="card-title">Till I Need You</p>
+            <p class="card-sub">Single · May 1, 2026</p>
+          </div>
+          <span class="card-badge">Presave</span>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       (02) RELEASES
+  ════════════════════════════════════════ -->
+  <section class="section" data-sec="releases">
+    <div class="sec-hd">
+      <span class="sec-label">(02) Releases</span>
+      <span class="sec-count">4 items</span>
+    </div>
+    <div class="cards" id="cards-releases">
+
+      <!-- Dismissive EP -->
+      <a class="card" data-id="rel-dismissive" href="https://soundcloud.com/connorqdnb/sets/dismissive-ep" target="_blank" rel="noopener">
+        <div class="card-art-bg" style="background-image: url('images/Dismissive Artwork.JPG')"></div>
+        <video class="card-vid" autoplay muted loop playsinline src="" poster=""></video>
+        <div class="card-veil"></div>
+        <div class="card-inner">
+          <span class="card-num">01</span>
+          <div class="card-art-thumb">
+            <img src="images/Dismissive Artwork.JPG" alt="Dismissive EP artwork">
+          </div>
+          <div class="card-text">
+            <p class="card-title">Dismissive EP</p>
+            <p class="card-sub">EP · 2022</p>
+          </div>
+          <span class="card-badge">Stream / Buy</span>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+
+      <!-- Nightfall -->
+      <a class="card" data-id="rel-nightfall" href="https://soundcloud.com/v_a_l_e/connor-q-nightfall?si=6184a49fd79544a78a2d73a96f21f054&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing" target="_blank" rel="noopener">
+        <div class="card-art-bg" style="background-image: url('images/GE - Connor q - Nightfall (Artwork).jpg')"></div>
+        <video class="card-vid" autoplay muted loop playsinline src="" poster=""></video>
+        <div class="card-veil"></div>
+        <div class="card-inner">
+          <span class="card-num">02</span>
+          <div class="card-art-thumb">
+            <img src="images/GE - Connor q - Nightfall (Artwork).jpg" alt="Nightfall artwork">
+          </div>
+          <div class="card-text">
+            <p class="card-title">Nightfall</p>
+            <p class="card-sub">Single · 2021</p>
+          </div>
+          <span class="card-badge">Stream / Buy</span>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+
+      <!-- Up To You -->
+      <a class="card" data-id="rel-uptoyou" href="https://soundcloud.com/connorqdnb/up-to-you?si=4ee0a0db93c34d49a11567e589e518af&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing" target="_blank" rel="noopener">
+        <div class="card-art-bg" style="background-image: url('images/up to you STATIC-COVER.jpg')"></div>
+        <video class="card-vid" autoplay muted loop playsinline src="" poster=""></video>
+        <div class="card-veil"></div>
+        <div class="card-inner">
+          <span class="card-num">03</span>
+          <div class="card-art-thumb">
+            <img src="images/up to you STATIC-COVER.jpg" alt="Up To You artwork">
+          </div>
+          <div class="card-text">
+            <p class="card-title">Up To You</p>
+            <p class="card-sub">Single · 2021</p>
+          </div>
+          <span class="card-badge">Stream / Buy</span>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+
+      <!-- Aaliyah Edit -->
+      <a class="card" data-id="rel-aaliyah" href="https://soundcloud.com/connorqdnb/aaliyah-are-you-that-somebody-connor-q-bootleg" target="_blank" rel="noopener">
+        <div class="card-art-bg" style="background-image: url('images/aaliyah.png')"></div>
+        <video class="card-vid" autoplay muted loop playsinline src="" poster=""></video>
+        <div class="card-veil"></div>
+        <div class="card-inner">
+          <span class="card-num">04</span>
+          <div class="card-art-thumb">
+            <img src="images/aaliyah.png" alt="Aaliyah edit artwork">
+          </div>
+          <div class="card-text">
+            <p class="card-title">Aaliyah — Are You That Somebody (Connor q Edit)</p>
+            <p class="card-sub">Single · 2021</p>
+          </div>
+          <span class="card-badge">Stream / Download</span>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       (03) PREVIOUS EVENTS
+  ════════════════════════════════════════ -->
+  <section class="section" data-sec="events">
+    <div class="sec-hd">
+      <span class="sec-label">(03) Previous Events</span>
+      <span class="sec-count">1 item</span>
+    </div>
+    <div class="cards" id="cards-events">
+
+      <a class="card card-event" data-id="ev-mar21" href="https://shotgun.live/en/events/daisy-chain-27-w-alix-perez" target="_blank" rel="noopener">
+        <!-- [ART BG] <div class="card-art-bg" style="background-image: url('images/lineup-mar21.jpg')"></div> -->
+        <video class="card-vid" autoplay muted loop playsinline src="" poster=""></video><!-- [VIDEO SRC] -->
+        <div class="card-veil"></div>
+        <div class="card-inner">
+          <div class="ev-date">
+            <div class="ev-day">21</div><!-- [EVENT DATE] -->
+            <div class="ev-mon">Mar</div><!-- [EVENT MONTH] -->
+          </div>
+          <div class="card-text">
+            <p class="card-title">Alix Perez · Hijinx · Connor q</p>
+            <p class="card-sub">San Diego · Spin Nightclub</p><!-- [VENUE INFO] -->
+          </div>
+          <!-- [ART THUMB] lineup flyer: <div class="card-art-thumb"><img src="images/lineup-mar21.jpg" alt=""></div> -->
+          <span class="card-badge">Tickets</span>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- (04) MORE — hidden for now, uncomment when ready
+  <section class="section" data-sec="more">
+    <div class="sec-hd">
+      <span class="sec-label">(04) More</span>
+      <span class="sec-count">1 item</span>
+    </div>
+    <div class="cards" id="cards-more">
+      <a class="card novid" data-id="more-tbd" href="#" target="_blank" rel="noopener">
+        <div class="card-inner">
+          <span class="card-num">01</span>
+          <div class="card-text">
+            <p class="card-title">Coming Soon</p>
+            <p class="card-sub">More links here</p>
+          </div>
+          <span class="card-arrow"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+        </div>
+        <button class="pin-btn" onclick="togglePin(event,this)">Pin ↑</button>
+      </a>
+    </div>
+  </section>
+  -->
+
+</div><!-- /.body -->
+
+<footer class="footer">
+  <span class="ft-name">CONNOR Q</span>
+  <span class="ft-copy">© 2026</span>
+</footer>
+
+<!-- ADMIN BAR — visible only in edit mode -->
+<div id="admin-bar">
+  <span>EDIT MODE</span>
+  <span class="ab-hint">— Drag ≡ to reorder · PIN ↑ to surface any card to top</span>
+  <button class="ab-btn" onclick="exitAdmin()">Exit</button>
+  <button class="ab-btn primary" id="save-btn" onclick="saveOrder()">Save Order</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script>
+const ORDER_KEY  = 'artist_order_v1';
+const PINNED_KEY = 'artist_pinned_v1';
+let pinnedIds = [];
+try { pinnedIds = JSON.parse(localStorage.getItem(PINNED_KEY) || '[]'); } catch(e){}
+
+/* videos: hide when no src */
+document.querySelectorAll('.card-vid').forEach(v => {
+  const kill = () => { v.style.display = 'none'; v.closest('.card')?.classList.add('novid'); };
+  if (!v.getAttribute('src')) { kill(); return; }
+  v.addEventListener('error', kill);
+});
+
+/* pinning */
+function togglePin(e, btn) {
+  e.preventDefault(); e.stopPropagation();
+  const card = btn.closest('.card');
+  const id   = card.dataset.id;
+  if (!id) return;
+  pinnedIds = pinnedIds.includes(id)
+    ? pinnedIds.filter(x => x !== id)
+    : [...pinnedIds, id];
+  localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedIds));
+  renderPinned();
+}
+
+function renderPinned() {
+  const sec       = document.getElementById('sec-pinned');
+  const container = document.getElementById('pinned-cards');
+  const countEl   = document.getElementById('pin-count');
+  container.innerHTML = '';
+  pinnedIds.forEach(id => {
+    const orig = document.querySelector(`.card[data-id="${id}"]`);
+    if (!orig) return;
+    const clone = orig.cloneNode(true);
+    clone.removeAttribute('data-id');
+    clone.dataset.cloneOf = id;
+    const pb = clone.querySelector('.pin-btn');
+    if (pb) {
+      pb.textContent = 'Unpin';
+      pb.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        pinnedIds = pinnedIds.filter(x => x !== id);
+        localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedIds));
+        renderPinned();
+      };
+    }
+    const vid = clone.querySelector('.card-vid');
+    if (vid && vid.getAttribute('src')) { vid.load(); vid.play().catch(()=>{}); }
+    container.appendChild(clone);
+  });
+  document.querySelectorAll('.card[data-id]').forEach(c => {
+    const p = pinnedIds.includes(c.dataset.id);
+    c.classList.toggle('is-pinned', p);
+    const pb = c.querySelector('.pin-btn');
+    if (pb) pb.textContent = p ? 'Unpin' : 'Pin ↑';
+  });
+  sec.classList.toggle('live', pinnedIds.length > 0);
+  countEl.textContent = pinnedIds.length
+    ? `${pinnedIds.length} item${pinnedIds.length > 1 ? 's' : ''}`
+    : '';
+}
+
+/* drag to reorder */
+const sortables = [];
+function initSortable() {
+  document.querySelectorAll('.cards:not(#pinned-cards)').forEach(el => {
+    sortables.push(Sortable.create(el, {
+      animation: 200,
+      handle: '.drag-h',
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      disabled: true,
+    }));
+  });
+}
+function saveOrder() {
+  const data = {};
+  document.querySelectorAll('.cards[id]:not(#pinned-cards)').forEach(c => {
+    data[c.id] = [...c.querySelectorAll('.card[data-id]')].map(el => el.dataset.id);
+  });
+  localStorage.setItem(ORDER_KEY, JSON.stringify(data));
+  const btn = document.getElementById('save-btn');
+  btn.textContent = 'Saved ✓';
+  setTimeout(() => btn.textContent = 'Save Order', 2000);
+}
+function loadSavedOrder() {
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(ORDER_KEY) || '{}'); } catch(e){}
+  Object.entries(data).forEach(([cid, ids]) => {
+    const c = document.getElementById(cid);
+    if (!c) return;
+    ids.forEach(id => {
+      const card = c.querySelector(`.card[data-id="${id}"]`);
+      if (card) c.appendChild(card);
+    });
+  });
+}
+
+/* admin mode */
+function injectHandles() {
+  document.querySelectorAll('.cards:not(#pinned-cards) .card[data-id]').forEach(card => {
+    if (card.querySelector('.drag-h')) return;
+    const h = document.createElement('div');
+    h.className = 'drag-h';
+    h.innerHTML = `<svg fill="none" stroke="white" stroke-width="2" viewBox="0 0 14 14">
+      <line x1="2" y1="4"  x2="12" y2="4"/>
+      <line x1="2" y1="7"  x2="12" y2="7"/>
+      <line x1="2" y1="10" x2="12" y2="10"/>
+    </svg>`;
+    card.insertBefore(h, card.firstChild);
+  });
+}
+function enterAdmin() {
+  injectHandles();
+  document.body.classList.add('admin');
+  document.getElementById('admin-bar').classList.add('on');
+  sortables.forEach(s => s.option('disabled', false));
+}
+function exitAdmin() {
+  document.body.classList.remove('admin');
+  document.getElementById('admin-bar').classList.remove('on');
+  sortables.forEach(s => s.option('disabled', true));
+}
+let clicks = 0, clkT;
+document.getElementById('artist-name').addEventListener('click', () => {
+  clicks++;
+  clearTimeout(clkT);
+  clkT = setTimeout(() => clicks = 0, 800);
+  if (clicks >= 3) { clicks = 0; enterAdmin(); }
+});
+if (location.search.includes('admin')) enterAdmin();
+
+loadSavedOrder();
+initSortable();
+renderPinned();
+</script>
+</body>
+</html>
